@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>IVA Recruitment</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --gold:#d4af37; --dark:#0a0a0a; --panel:#141414; --panel2:#1c1c1c; --border:#2e2e2e; --text:#ececec; --dim:#9a9a9a; --red:#f87171; --green:#4ade80; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--dark); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; font-size:17px; line-height:1.45; min-height:100vh; padding:20px 14px 40px; }
+  .wrap { max-width:520px; margin:0 auto; }
+  .logo { display:block; width:200px; max-width:60%; height:auto; margin:4px auto 20px; border-radius:10px; }
+  h1 { font-size:24px; margin-bottom:10px; }
+  .lead { color:var(--dim); margin-bottom:22px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px 18px; }
+  label.lbl { display:block; font-size:14px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; margin-bottom:7px; }
+  .field { margin-bottom:20px; }
+  input[type=text], input[type=tel] {
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:14px; color:var(--text); font-size:18px; font-family:inherit; outline:none;
+  }
+  input[type=text]:focus, input[type=tel]:focus { border-color:var(--gold); }
+  .req { color:var(--gold); }
+  .hp { position:absolute; left:-9999px; top:-9999px; height:0; width:0; overflow:hidden; }
+  .progress { height:6px; background:var(--panel2); border-radius:3px; margin-bottom:8px; overflow:hidden; }
+  .progress > div { height:100%; background:var(--gold); width:0; transition:width .25s; }
+  .count { color:var(--dim); font-size:14px; margin-bottom:16px; }
+  .qtext { font-size:20px; font-weight:700; margin-bottom:18px; line-height:1.4; }
+  .qnote { color:var(--dim); font-size:14px; margin:-8px 0 14px; }
+  .opt { display:flex; gap:12px; align-items:flex-start; background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px; cursor:pointer; }
+  .opt input { width:24px; height:24px; flex-shrink:0; margin-top:1px; accent-color:var(--gold); }
+  .opt.sel { border-color:var(--gold); }
+  .opt span { font-size:17px; }
+  .consent { display:flex; gap:12px; align-items:flex-start; margin:6px 0 4px; }
+  .consent input { width:26px; height:26px; flex-shrink:0; margin-top:2px; accent-color:var(--gold); }
+  .consent span { font-size:16px; }
+  .row { display:flex; gap:10px; margin-top:18px; }
+  button { flex:1; background:var(--gold); color:#000; border:none; border-radius:10px; padding:15px; font-size:18px; font-weight:800; cursor:pointer; letter-spacing:.5px; }
+  button.ghost { background:var(--panel2); color:var(--text); border:1px solid var(--border); flex:0 0 32%; }
+  button:disabled { opacity:.55; cursor:default; }
+  .err { color:var(--red); font-size:16px; min-height:22px; margin-top:12px; }
+  .done { text-align:center; padding:36px 10px; }
+  .done h2 { color:var(--green); font-size:26px; margin-bottom:10px; }
+  .done p { font-size:18px; }
+  .done.no h2 { color:var(--text); }
+  .msg { text-align:center; color:var(--dim); padding:30px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="logo.jpg" alt="IVA Recruitment">
+
+  <div id="loadView" class="card msg">Loading...</div>
+
+  <div id="quizView" class="card" style="display:none">
+    <div id="intro">
+      <h1>Become an IVA contractor</h1>
+      <p class="lead">IVA sells trucks, trailers and machinery. As an independent contractor you share our ads on social media and pass on genuine buyers. You earn R2,000 to R5,000 commission for every successful sale that comes from your lead.<br><br>This short quiz takes about 5 minutes. Please answer honestly. There are no tricks.</p>
+
+      <div class="field">
+        <label class="lbl" for="name">Name <span class="req">*</span></label>
+        <input type="text" id="name" maxlength="60" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label class="lbl" for="surname">Surname <span class="req">*</span></label>
+        <input type="text" id="surname" maxlength="60" autocomplete="family-name">
+      </div>
+      <div class="field">
+        <label class="lbl" for="phone">Cell number <span class="req">*</span></label>
+        <input type="tel" id="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="e.g. 082 555 1234">
+      </div>
+      <div class="field">
+        <label class="lbl">Do you have a smartphone with reliable data or Wi-Fi, so you can post and reply to messages every day? <span class="req">*</span></label>
+        <div id="gate"></div>
+      </div>
+
+      <!-- Robot trap: people never see or fill this in -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>I agree that IVA may contact me by phone or WhatsApp about this application.</span>
+      </label>
+    </div>
+
+    <div id="qArea" style="display:none">
+      <div class="progress"><div id="bar"></div></div>
+      <div class="count" id="count"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qnote" id="qnote"></div>
+      <div id="opts"></div>
+    </div>
+
+    <div class="err" id="err"></div>
+    <div class="row">
+      <button class="ghost" id="backBtn" style="display:none" onclick="back()">Back</button>
+      <button id="nextBtn" onclick="next()">Start</button>
+    </div>
+  </div>
+
+  <div id="doneView" class="card done" style="display:none">
+    <h2>Thank you</h2>
+    <p>We have your application. If you are selected, we will contact you on the number you gave us.</p>
+  </div>
+  <div id="noView" class="card done no" style="display:none">
+    <h2>Thank you for your interest</h2>
+    <p>This work needs a smartphone with reliable data so you can post and reply every day. You are welcome to apply again when you have one.</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  var QUIZ = [], N = 0, formToken = '';
+  var step = 0, answers = {}, smartphone = '', confirmAns = '', order = {};
+
+  function el(id) { return document.getElementById(id); }
+  function setErr(m) { el('err').textContent = m || ''; }
+
+  function api(body) {
+    return fetch(window.IVA_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function radioList(container, name, items, current, onPick, multi) {
+    container.innerHTML = '';
+    items.forEach(function (o) {
+      var lab = document.createElement('label');
+      lab.className = 'opt';
+      var inp = document.createElement('input');
+      inp.type = multi ? 'checkbox' : 'radio';
+      inp.name = name; inp.value = o.id;
+      var on = multi ? (current || []).indexOf(o.id) > -1 : current === o.id;
+      inp.checked = on;
+      if (on) lab.classList.add('sel');
+      inp.onchange = function () {
+        onPick(o.id, inp.checked);
+        var all = container.querySelectorAll('.opt');
+        for (var k = 0; k < all.length; k++) all[k].classList.toggle('sel', all[k].querySelector('input').checked);
+      };
+      var sp = document.createElement('span');
+      sp.textContent = o.text;
+      lab.appendChild(inp); lab.appendChild(sp);
+      container.appendChild(lab);
+    });
+  }
+
+  function start() {
+    var api0 = window.IVA_API || '';
+    if (!/^https:\/\/script\.google\.com\//.test(api0)) {
+      el('loadView').textContent = 'This page is not connected yet. Please try again later.';
+      return;
+    }
+    api({ action: 'quiz' }).then(function (res) {
+      if (!res || !res.success) throw new Error('bad');
+      QUIZ = res.questions; N = QUIZ.length; formToken = res.token;
+      QUIZ.forEach(function (q) { order[q.id] = q.shuffle ? shuffle(q.options) : q.options; });
+      radioList(el('gate'), 'gate', [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }], '', function (id) { smartphone = id; }, false);
+      el('loadView').style.display = 'none';
+      el('quizView').style.display = '';
+      render();
+    }).catch(function () {
+      el('loadView').textContent = 'Could not load. Please check your connection and reload the page.';
+    });
+  }
+
+  function render() {
+    setErr('');
+    var intro = el('intro'), qArea = el('qArea');
+    el('backBtn').style.display = step > 0 ? '' : 'none';
+    if (step === 0) {
+      intro.style.display = ''; qArea.style.display = 'none';
+      el('nextBtn').textContent = 'Start';
+      return;
+    }
+    intro.style.display = 'none'; qArea.style.display = '';
+    el('bar').style.width = Math.round((step - 1) / (N + 1) * 100) + '%';
+    var opts = el('opts');
+    if (step <= N) {
+      var q = QUIZ[step - 1];
+      el('count').textContent = 'Question ' + step + ' of ' + N;
+      el('qtext').textContent = q.text;
+      el('qnote').textContent = q.type === 'multi' ? 'You can tick more than one.' : '';
+      var multi = q.type === 'multi';
+      radioList(opts, q.id, order[q.id], answers[q.id], function (id, checked) {
+        if (multi) {
+          var cur = (answers[q.id] || []).filter(function (x) { return x !== id; });
+          if (checked) cur.push(id);
+          answers[q.id] = cur;
+        } else { answers[q.id] = id; }
+      }, multi);
+      el('nextBtn').textContent = 'Next';
+    } else {
+      el('count').textContent = 'Last step';
+      el('qtext').textContent = 'I understand that IVA handles all payments and paperwork, and that I will only register leads who are ready to view and buy.';
+      el('qnote').textContent = '';
+      radioList(opts, 'confirm', [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }], confirmAns, function (id) { confirmAns = id; }, false);
+      el('nextBtn').textContent = 'Send my application';
+    }
+  }
+
+  function detailsPayload() {
+    return {
+      name: el('name').value, surname: el('surname').value, phone: el('phone').value,
+      smartphone: smartphone, consent: el('consent').checked, website: el('website').value, token: formToken
+    };
+  }
+
+  function next() {
+    setErr('');
+    if (step === 0) {
+      var d = detailsPayload();
+      var digits = d.phone.replace(/\D/g, '');
+      if (d.name.trim().length < 2)    { setErr('Please enter your name.'); return; }
+      if (d.surname.trim().length < 2) { setErr('Please enter your surname.'); return; }
+      if (digits.length < 9 || digits.length > 12) { setErr('Please enter a valid cell number.'); return; }
+      if (!smartphone) { setErr('Please answer the smartphone question.'); return; }
+      if (!d.consent)  { setErr('Please tick the box so we may contact you.'); return; }
+      if (smartphone === 'no') { submit(d, true); return; }
+      step = 1; render(); window.scrollTo(0, 0); return;
+    }
+    if (step <= N) {
+      var q = QUIZ[step - 1], a = answers[q.id];
+      if (!a || (q.type === 'multi' && !a.length)) { setErr('Please choose an answer.'); return; }
+      step++; render(); window.scrollTo(0, 0); return;
+    }
+    if (!confirmAns) { setErr('Please choose an answer.'); return; }
+    var p = detailsPayload();
+    p.answers = answers; p.confirm = confirmAns;
+    submit(p, false);
+  }
+
+  function back() { if (step > 0) { step--; render(); window.scrollTo(0, 0); } }
+
+  function submit(payload, gateNo) {
+    var btn = el('nextBtn');
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = 'Sending...';
+    api({ action: 'submit', data: payload }).then(function (res) {
+      if (res && res.success) {
+        el('quizView').style.display = 'none';
+        el(gateNo ? 'noView' : 'doneView').style.display = 'block';
+        window.scrollTo(0, 0);
+      } else {
+        btn.disabled = false; btn.textContent = old;
+        setErr((res && res.error) || 'Something went wrong. Please try again.');
+      }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = old;
+      setErr('Could not send. Please check your connection and try again.');
+    });
+  }
+
+  start();
+</script>
+</body>
+</html>

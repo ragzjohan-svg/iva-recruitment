@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IVA Recruit">
+<title>IVA Recruitment Admin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --gold:#d4af37; --dark:#0a0a0a; --panel:#141414; --panel2:#1c1c1c; --border:#2e2e2e; --text:#ececec; --dim:#9a9a9a;
+          --green:#4ade80; --amber:#fbbf24; --red:#f87171; --grey:#8b8b93; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--dark); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; font-size:16px; line-height:1.4;
+         min-height:100vh; padding:max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .wrap { max-width:560px; margin:0 auto; }
+  .logo { display:block; width:150px; max-width:50%; height:auto; margin:6px auto 18px; border-radius:10px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 16px; }
+  h1 { font-size:20px; }
+  input[type=password], textarea, select {
+    width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:13px;
+    color:var(--text); font-size:17px; font-family:inherit; outline:none;
+  }
+  input:focus, textarea:focus, select:focus { border-color:var(--gold); }
+  textarea { min-height:72px; resize:vertical; }
+  button, .btn { background:var(--gold); color:#000; border:none; border-radius:10px; padding:13px 14px; font-size:16px; font-weight:800; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; }
+  button.ghost { background:var(--panel2); color:var(--text); border:1px solid var(--border); font-weight:700; }
+  button:disabled, .btn.off { opacity:.45; pointer-events:none; }
+  .err { color:var(--red); min-height:20px; margin-top:10px; font-size:15px; }
+  .top { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .top h1 { flex:1; color:var(--gold); }
+  .top button { padding:9px 12px; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }
+  .chip { background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:20px; padding:7px 12px; font-size:14px; font-weight:700; cursor:pointer; }
+  .chip.on { border-color:var(--gold); color:var(--gold); }
+  .sortrow { display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:14px; margin-bottom:10px; }
+  .sortrow button { padding:6px 10px; font-size:13px; }
+  .item { background:var(--panel); border:1px solid var(--border); border-left:6px solid var(--grey); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .item.GREEN { border-left-color:var(--green); } .item.AMBER { border-left-color:var(--amber); }
+  .item.RED { border-left-color:var(--red); }     .item.REJECT { border-left-color:var(--grey); }
+  .head { display:flex; align-items:center; gap:12px; padding:13px 14px; cursor:pointer; }
+  .score { min-width:54px; text-align:center; font-size:24px; font-weight:800; }
+  .GREEN .score { color:var(--green); } .AMBER .score { color:var(--amber); } .RED .score { color:var(--red); } .REJECT .score { color:var(--grey); }
+  .score small { display:block; font-size:11px; font-weight:700; letter-spacing:.5px; }
+  .who { flex:1; min-width:0; }
+  .who b { display:block; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .who span { color:var(--dim); font-size:13px; }
+  .badge { font-size:12px; font-weight:700; color:var(--gold); border:1px solid var(--gold); border-radius:12px; padding:2px 8px; white-space:nowrap; }
+  .body { padding:0 14px 14px; display:none; }
+  .item.open .body { display:block; }
+  .kv { color:var(--dim); font-size:14px; margin-bottom:8px; }
+  .kv b { color:var(--text); }
+  .flag { color:var(--amber); font-size:14px; margin-bottom:10px; }
+  .wa { display:flex; gap:8px; margin:12px 0; }
+  .wa .btn { flex:1; }
+  .btn.wag { background:#25d366; }
+  details { margin:8px 0 12px; }
+  summary { cursor:pointer; color:var(--gold); font-weight:700; padding:4px 0; }
+  .ans { padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .ans .q { color:var(--dim); }
+  .ans .a { color:var(--text); font-weight:600; }
+  .ans .p { color:var(--gold); float:right; margin-left:8px; font-weight:700; }
+  label.l { display:block; color:var(--dim); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; margin:12px 0 6px; }
+  .saved { color:var(--green); font-size:14px; min-height:18px; margin-top:6px; }
+  .empty { text-align:center; color:var(--dim); padding:30px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginView">
+    <img class="logo" src="logo.jpg" alt="IVA Recruitment">
+    <div class="card">
+      <h1 style="margin-bottom:14px">Admin login</h1>
+      <input type="password" id="pin" placeholder="PIN" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')login()">
+      <div class="err" id="loginErr"></div>
+      <button style="width:100%;margin-top:6px" id="loginBtn" onclick="login()">Log in</button>
+    </div>
+  </div>
+
+  <div id="appView" style="display:none">
+    <div class="top">
+      <h1>Applicants</h1>
+      <button class="ghost" onclick="refresh()" id="refBtn">Refresh</button>
+      <button class="ghost" onclick="logout()">Log out</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="sortrow"><span id="countTxt"></span><button class="ghost" id="sortBtn" onclick="toggleSort()">Sort: best score</button></div>
+    <div id="list"></div>
+    <div class="err" id="appErr"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  var session = '', applicants = [], decisions = [];
+  var filter = 'ALL', sortBy = 'score', openRow = null;
+
+  function el(id) { return document.getElementById(id); }
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function api(body) {
+    return fetch(window.IVA_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function connected() { return /^https:\/\/script\.google\.com\//.test(window.IVA_API || ''); }
+
+  function login() {
+    var err = el('loginErr'); err.textContent = '';
+    if (!connected()) { err.textContent = 'Not connected yet: set the web app link in config.js.'; return; }
+    var pin = el('pin').value;
+    if (!pin) { err.textContent = 'Enter your PIN.'; return; }
+    var btn = el('loginBtn'); btn.disabled = true; btn.textContent = 'Checking...';
+    api({ action: 'adminLogin', pin: pin }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Log in';
+      if (res && res.success) {
+        session = res.session; el('pin').value = '';
+        el('loginView').style.display = 'none'; el('appView').style.display = '';
+        refresh();
+      } else { err.textContent = (res && res.error) || 'Could not log in.'; }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Log in';
+      err.textContent = 'Could not connect. Check your signal and try again.';
+    });
+  }
+
+  function logout(msg) {
+    session = ''; applicants = []; openRow = null;
+    el('appView').style.display = 'none'; el('loginView').style.display = '';
+    el('loginErr').textContent = msg || '';
+  }
+
+  function refresh() {
+    el('appErr').textContent = '';
+    var b = el('refBtn'); b.disabled = true; b.textContent = '...';
+    api({ action: 'adminList', session: session }).then(function (res) {
+      b.disabled = false; b.textContent = 'Refresh';
+      if (res && res.auth === false) { logout('Please log in again.'); return; }
+      if (!res || !res.success) { el('appErr').textContent = (res && res.error) || 'Could not load the list.'; return; }
+      applicants = res.applicants; decisions = res.decisions;
+      draw();
+    }).catch(function () {
+      b.disabled = false; b.textContent = 'Refresh';
+      el('appErr').textContent = 'Could not connect. Check your signal and try again.';
+    });
+  }
+
+  function toggleSort() {
+    sortBy = sortBy === 'score' ? 'new' : 'score';
+    el('sortBtn').textContent = sortBy === 'score' ? 'Sort: best score' : 'Sort: newest';
+    draw();
+  }
+
+  function visible() {
+    var list = applicants.filter(function (a) {
+      if (filter === 'ALL') return true;
+      if (filter === 'UNDECIDED') return !a.decision;
+      return a.result === filter;
+    });
+    list.sort(function (a, b) {
+      if (sortBy === 'score') {
+        var sa = a.score == null ? -1 : a.score, sb = b.score == null ? -1 : b.score;
+        if (a.result === 'REJECT') sa = -2; if (b.result === 'REJECT') sb = -2;
+        if (sb !== sa) return sb - sa;
+      }
+      return b.row - a.row;      // newest (lowest in the Sheet) first
+    });
+    return list;
+  }
+
+  function drawChips() {
+    var c = { ALL: applicants.length, GREEN: 0, AMBER: 0, RED: 0, REJECT: 0, UNDECIDED: 0 };
+    applicants.forEach(function (a) { if (c[a.result] != null) c[a.result]++; if (!a.decision) c.UNDECIDED++; });
+    var names = [['ALL', 'All'], ['GREEN', 'Green'], ['AMBER', 'Amber'], ['RED', 'Red'], ['REJECT', 'Reject'], ['UNDECIDED', 'Undecided']];
+    var box = el('chips'); box.innerHTML = '';
+    names.forEach(function (n) {
+      var b = h('button', 'chip' + (filter === n[0] ? ' on' : ''), n[1] + ' ' + c[n[0]]);
+      b.onclick = function () { filter = n[0]; draw(); };
+      box.appendChild(b);
+    });
+  }
+
+  function waLink(a, text) {
+    return 'https://wa.me/' + a.wa + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+  function inviteText(a) {
+    return 'Hi ' + a.name + ', this is IVA. Thank you for your application. We would like to welcome you as a contractor. ' +
+           'Please complete our contractor onboarding form here: ' + (window.IVA_ONBOARD_FORM || '');
+  }
+
+  function draw() {
+    drawChips();
+    var list = visible();
+    el('countTxt').textContent = list.length + ' shown';
+    var box = el('list'); box.innerHTML = '';
+    if (!list.length) { box.appendChild(h('div', 'empty', applicants.length ? 'Nobody in this view.' : 'No applicants yet.')); return; }
+    list.forEach(function (a) { box.appendChild(card(a)); });
+  }
+
+  function card(a) {
+    var it = h('div', 'item ' + (a.result || '') + (openRow === a.row ? ' open' : ''));
+    var head = h('div', 'head');
+    var sc = h('div', 'score', a.score == null ? '-' : String(a.score));
+    sc.appendChild(h('small', null, a.result || ''));
+    var who = h('div', 'who');
+    who.appendChild(h('b', null, a.name + ' ' + a.surname));
+    who.appendChild(h('span', null, a.ts));
+    head.appendChild(sc); head.appendChild(who);
+    if (a.decision) head.appendChild(h('div', 'badge', a.decision));
+    head.onclick = function () { openRow = openRow === a.row ? null : a.row; draw(); };
+    it.appendChild(head);
+
+    var body = h('div', 'body');
+    var kv = h('div', 'kv'); kv.appendChild(document.createTextNode('Cell: ')); kv.appendChild(h('b', null, a.cell));
+    var meta = [];
+    if (a.seconds != null) meta.push(a.seconds + ' s on the quiz');
+    if (a.smartphone) meta.push('smartphone: ' + a.smartphone);
+    if (a.consent) meta.push('consent: ' + a.consent);
+    if (meta.length) kv.appendChild(document.createTextNode('  ·  ' + meta.join('  ·  ')));
+    body.appendChild(kv);
+    if (a.flags) body.appendChild(h('div', 'flag', 'Flags: ' + a.flags));
+
+    var wa = h('div', 'wa');
+    var inv = h('a', 'btn wag' + (a.wa ? '' : ' off'), 'WhatsApp invite');
+    var chat = h('a', 'btn ghost' + (a.wa ? '' : ' off'), 'WhatsApp chat');
+    if (a.wa) {
+      inv.href = waLink(a, inviteText(a)); inv.target = '_blank'; inv.rel = 'noopener';
+      chat.href = waLink(a, ''); chat.target = '_blank'; chat.rel = 'noopener';
+    }
+    wa.appendChild(inv); wa.appendChild(chat); body.appendChild(wa);
+
+    if (a.answers && a.answers.length) {
+      var d = h('details'); d.appendChild(h('summary', null, 'Answers and points'));
+      a.answers.forEach(function (x) {
+        var r = h('div', 'ans');
+        r.appendChild(h('span', 'p', x.pts + ' pt'));
+        r.appendChild(h('div', 'q', x.n + '. ' + x.q));
+        r.appendChild(h('div', 'a', x.a));
+        d.appendChild(r);
+      });
+      body.appendChild(d);
+    }
+
+    body.appendChild(h('label', 'l', 'Decision'));
+    var sel = h('select');
+    var blank = h('option', null, 'No decision yet'); blank.value = ''; sel.appendChild(blank);
+    decisions.forEach(function (dc) { var o = h('option', null, dc); o.value = dc; if (a.decision === dc) o.selected = true; sel.appendChild(o); });
+    var saved = h('div', 'saved');
+    sel.onchange = function () {
+      saved.textContent = 'Saving...';
+      save('adminDecision', a, sel.value, saved, function () { a.decision = sel.value; drawChips(); });
+    };
+    body.appendChild(sel);
+
+    body.appendChild(h('label', 'l', 'Notes'));
+    var ta = h('textarea'); ta.value = a.notes || ''; ta.maxLength = 300; body.appendChild(ta);
+    var nb = h('button', 'ghost', 'Save note'); nb.style.marginTop = '8px';
+    nb.onclick = function () { saved.textContent = 'Saving...'; save('adminNotes', a, ta.value, saved, function () { a.notes = ta.value; }); };
+    body.appendChild(nb);
+    body.appendChild(saved);
+    it.appendChild(body);
+    return it;
+  }
+
+  function save(action, a, value, msgEl, ok) {
+    api({ action: action, session: session, row: a.row, cell9: a.cell9, value: value }).then(function (res) {
+      if (res && res.auth === false) { logout('Please log in again.'); return; }
+      if (res && res.success) { msgEl.style.color = ''; msgEl.textContent = 'Saved'; ok(); }
+      else { msgEl.style.color = 'var(--red)'; msgEl.textContent = (res && res.error) || 'Could not save.'; }
+    }).catch(function () { msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Could not connect. Not saved.'; });
+  }
+</script>
+</body>
+</html>
