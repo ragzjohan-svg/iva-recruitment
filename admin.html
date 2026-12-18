@@ -50,6 +50,7 @@
   .who { flex:1; min-width:0; }
   .who b { display:block; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .who span { color:var(--dim); font-size:13px; }
+  .badge.dno { color:var(--red); border-color:var(--red); }
   .badge { font-size:12px; font-weight:700; color:var(--gold); border:1px solid var(--gold); border-radius:12px; padding:2px 8px; white-space:nowrap; }
   .body { padding:0 14px 14px; display:none; }
   .item.open .body { display:block; }
@@ -99,6 +100,7 @@
 <script>
   var session = '', applicants = [], decisions = [];
   var filter = 'ALL', sortBy = 'score', openRow = null;
+  var DNO = 'Do not onboard again';
 
   function el(id) { return document.getElementById(id); }
   function h(tag, cls, text) {
@@ -168,6 +170,7 @@
     var list = applicants.filter(function (a) {
       if (filter === 'ALL') return true;
       if (filter === 'UNDECIDED') return !a.decision;
+      if (filter === 'DNO') return a.decision === DNO;
       return a.result === filter;
     });
     list.sort(function (a, b) {
@@ -182,9 +185,9 @@
   }
 
   function drawChips() {
-    var c = { ALL: applicants.length, GREEN: 0, AMBER: 0, RED: 0, REJECT: 0, UNDECIDED: 0 };
-    applicants.forEach(function (a) { if (c[a.result] != null) c[a.result]++; if (!a.decision) c.UNDECIDED++; });
-    var names = [['ALL', 'All'], ['GREEN', 'Green'], ['AMBER', 'Amber'], ['RED', 'Red'], ['REJECT', 'Reject'], ['UNDECIDED', 'Undecided']];
+    var c = { ALL: applicants.length, GREEN: 0, AMBER: 0, RED: 0, REJECT: 0, UNDECIDED: 0, DNO: 0 };
+    applicants.forEach(function (a) { if (c[a.result] != null) c[a.result]++; if (!a.decision) c.UNDECIDED++; if (a.decision === DNO) c.DNO++; });
+    var names = [['ALL', 'All'], ['GREEN', 'Green'], ['AMBER', 'Amber'], ['RED', 'Red'], ['REJECT', 'Reject'], ['UNDECIDED', 'Undecided'], ['DNO', 'Do not onboard']];
     var box = el('chips'); box.innerHTML = '';
     names.forEach(function (n) {
       var b = h('button', 'chip' + (filter === n[0] ? ' on' : ''), n[1] + ' ' + c[n[0]]);
@@ -219,7 +222,7 @@
     who.appendChild(h('b', null, a.name + ' ' + a.surname));
     who.appendChild(h('span', null, a.ts));
     head.appendChild(sc); head.appendChild(who);
-    if (a.decision) head.appendChild(h('div', 'badge', a.decision));
+    if (a.decision) head.appendChild(h('div', 'badge' + (a.decision === DNO ? ' dno' : ''), a.decision));
     head.onclick = function () { openRow = openRow === a.row ? null : a.row; draw(); };
     it.appendChild(head);
 
@@ -234,12 +237,14 @@
     if (a.flags) body.appendChild(h('div', 'flag', 'Flags: ' + a.flags));
 
     var wa = h('div', 'wa');
-    var inv = h('a', 'btn wag' + (a.wa ? '' : ' off'), 'WhatsApp invite');
+    var blocked = (a.decision === DNO);
+    var inv = h('a', 'btn wag' + (a.wa && !blocked ? '' : ' off'), blocked ? 'Do not invite' : 'WhatsApp invite');
     var chat = h('a', 'btn ghost' + (a.wa ? '' : ' off'), 'WhatsApp chat');
-    if (a.wa) {
+    if (a.wa && !blocked) {
       inv.href = waLink(a, inviteText(a)); inv.target = '_blank'; inv.rel = 'noopener';
       chat.href = waLink(a, ''); chat.target = '_blank'; chat.rel = 'noopener';
     }
+    if (a.wa && blocked) { chat.href = waLink(a, ''); chat.target = '_blank'; chat.rel = 'noopener'; }
     wa.appendChild(inv); wa.appendChild(chat); body.appendChild(wa);
 
     if (a.answers && a.answers.length) {
@@ -261,7 +266,7 @@
     var saved = h('div', 'saved');
     sel.onchange = function () {
       saved.textContent = 'Saving...';
-      save('adminDecision', a, sel.value, saved, function () { a.decision = sel.value; drawChips(); });
+      save('adminDecision', a, sel.value, saved, function () { a.decision = sel.value; draw(); });
     };
     body.appendChild(sel);
 
